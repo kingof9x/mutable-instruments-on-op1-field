@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>braids page: sketch C, detailed paisley (chosen)</title>
+<style>
+  :root { --text-secondary: #666; --border-stronger: #aaa; }
+  body { margin: 0; background: #f4f4f1; color: #222; font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  button { font: inherit; border: 1px solid #aaa; border-radius: 6px; padding: 5px 12px; background: #fff; cursor: pointer; }
+  p.note { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>braids page: sketch C, detailed paisley (chosen)</h1>
+<p class="note">Sketch C redrawn with detailed paisley: lace edge, ring of dots, hatching, ring of circles, rosettes, vine and curl. 'As on the unit' shows it at the screen's own 480 x 224 pixels. This sketch was approved and built; the page in the pack is drawn by braids/tools/make_art.py and braids.cpp, and differs in small details (see page-on-the-unit.png).</p>
+<h2 class="sr-only">Design C for the braids page, redrawn with detailed Mutable Instruments-style paisley: lace edges, hatching, rosettes, vines and curls, with a pixel preview as the OP-1 Field would draw it.</h2>
+<div style="padding:0.5rem 0;">
+  <canvas id="scr" width="960" height="448" style="width:100%; background:#000; border-radius:8px; display:block; image-rendering:pixelated;"></canvas>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+    <span style="font-size:13px; color:var(--text-secondary);">View</span>
+    <button id="bv">Smooth</button><button id="bp">As on the unit</button>
+    <span style="font-size:13px; color:var(--text-secondary); margin-left:12px;">Art</span>
+    <button id="ad">Dark grey</button><button id="al">Light grey</button>
+    
+  </div>
+  <p id="note" style="font-size:13px; color:var(--text-secondary); margin:8px 0 0;"></p>
+</div>
+<script>
+const W=480,H=224, BLUE='#3c6087', OCHRE='#8a653c', GREY='#a2a4a6', RED='#e52817', DARKG='#373d42';
+let pixel=false, artCol=DARKG;
+const svgNS='http://www.w3.org/2000/svg', hid=document.createElementNS(svgNS,'svg'); hid.setAttribute('style','position:absolute;width:0;height:0'); document.body.appendChild(hid);
+const D='M 6 -112 C 40 -100 84 -58 82 4 C 80 62 40 98 -6 98 C -54 98 -86 62 -84 14 C -82 -36 -50 -64 -20 -88 C -8 -98 0 -106 6 -112 Z';
+const pe=document.createElementNS(svgNS,'path'); pe.setAttribute('d',D); hid.appendChild(pe);
+const LEN=pe.getTotalLength(), C={x:0,y:10};
+const P=(l)=>pe.getPointAtLength(((l%LEN)+LEN)%LEN), PP=new Path2D(D);
+function outward(l){ const a=P(l-1),b=P(l+1),p=P(l); let nx=-(b.y-a.y), ny=b.x-a.x; const m=Math.hypot(nx,ny)||1; nx/=m; ny/=m; if((p.x-C.x)*nx+(p.y-C.y)*ny<0){nx=-nx;ny=-ny;} return {p,nx,ny}; }
+function scaled(g,k,fn){ g.save(); g.translate(C.x,C.y); g.scale(k,k); g.translate(-C.x,-C.y); fn(); g.restore(); }
+function rosette(g,x,y,r,n){
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; g.save(); g.translate(x+Math.cos(a)*r*0.58,y+Math.sin(a)*r*0.58); g.rotate(a); g.beginPath(); g.ellipse(0,0,r*0.42,r*0.2,0,0,Math.PI*2); g.stroke(); g.restore(); }
+  g.beginPath(); g.arc(x,y,r*0.22,0,Math.PI*2); g.stroke();
+  g.beginPath(); g.arc(x,y,r*0.06+0.4,0,Math.PI*2); g.fill();
+}
+function leaf(g,x,y,a,s){ g.save(); g.translate(x,y); g.rotate(a); g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(s*0.5,-s*0.35,s,0); g.quadraticCurveTo(s*0.5,s*0.35,0,0); g.stroke(); g.beginPath(); g.moveTo(0,0); g.lineTo(s*0.8,0); g.stroke(); g.restore(); }
+function paisley(g,x,y,sc,rot){
+  g.save(); g.translate(x,y); g.rotate(rot*Math.PI/180); g.scale(sc,sc); g.lineWidth=0.95/sc;
+  g.stroke(PP);
+  for(let l=0;l<LEN;l+=10){ const {p,nx,ny}=outward(l), a=Math.atan2(ny,nx); g.beginPath(); g.arc(p.x+nx*1.2,p.y+ny*1.2,5,a-Math.PI/2,a+Math.PI/2); g.stroke(); }
+  for(let l=5;l<LEN;l+=10){ const {p,nx,ny}=outward(l); g.beginPath(); g.arc(p.x+nx*11,p.y+ny*11,0.9,0,Math.PI*2); g.fill(); }
+  scaled(g,0.86,()=>{ g.lineWidth=0.95/sc/0.86; g.stroke(PP); });
+  for(let l=0;l<LEN;l+=4.2){ const p=P(l); g.beginPath(); g.moveTo(C.x+(p.x-C.x)*0.97,C.y+(p.y-C.y)*0.97); g.lineTo(C.x+(p.x-C.x)*0.89,C.y+(p.y-C.y)*0.89); g.stroke(); }
+  for(let l=0;l<LEN;l+=7){ const p=P(l); g.beginPath(); g.arc(C.x+(p.x-C.x)*0.79,C.y+(p.y-C.y)*0.79,1.6,0,Math.PI*2); g.stroke(); }
+  scaled(g,0.72,()=>{ g.lineWidth=0.95/sc/0.72; g.stroke(PP); });
+  g.beginPath(); for(let t=0;t<=1;t+=0.01){ const a=t*Math.PI*3.4, r=16*(1-t*0.85); const px=22+Math.cos(a+Math.PI)*r, py=-100+Math.sin(a+Math.PI)*r*0.9; t?g.lineTo(px,py):g.moveTo(px,py);} g.stroke();
+  g.beginPath(); g.moveTo(-8,78); g.bezierCurveTo(-40,40,30,0,-6,-60); g.stroke();
+  for(let i=1;i<9;i++){ const t=i/9, mt=1-t; const bx=mt*mt*mt*-8+3*mt*mt*t*-40+3*mt*t*t*30+t*t*t*-6, by=mt*mt*mt*78+3*mt*mt*t*40+3*mt*t*t*0+t*t*t*-60; leaf(g,bx,by,(i%2?-0.6:0.6)+Math.PI*(i%2?1:0),11); }
+  rosette(g,6,32,24,10); rosette(g,-44,40,11,8); rosette(g,38,-8,10,8); rosette(g,-26,-36,9,7); rosette(g,40,56,10,8); rosette(g,-30,72,7,6);
+  g.restore();
+}
+function band(g,y,h){
+  g.lineWidth=1; g.beginPath(); g.moveTo(16,y-2); g.lineTo(464,y-2); g.moveTo(16,y+h+2); g.lineTo(464,y+h+2); g.stroke();
+  g.beginPath(); for(let x=16;x<464;x+=h){ g.moveTo(x,y); g.lineTo(x+h,y+h); g.moveTo(x+h,y); g.lineTo(x,y+h); } g.stroke();
+  for(let x=16+h/2;x<464;x+=h){ g.beginPath(); g.arc(x,y+h/2,0.8,0,Math.PI*2); g.fill(); }
+}
+function knot(g,x,y,s){
+  g.lineWidth=1.2; g.strokeRect(x,y,s,s); g.strokeRect(x+2.5,y+2.5,s-5,s-5);
+  g.beginPath(); g.moveTo(x+4,y+s-4); g.bezierCurveTo(x+s*0.2,y+s*0.2,x+s*0.8,y+s*0.2,x+s-4,y+s-4); g.moveTo(x+4,y+4); g.bezierCurveTo(x+s*0.2,y+s*0.8,x+s*0.8,y+s*0.8,x+s-4,y+4); g.stroke();
+}
+function drawArt(g){
+  g.strokeStyle='#fff'; g.fillStyle='#fff';
+  paisley(g,74,150,1.05,28); paisley(g,418,62,0.85,208); paisley(g,250,214,0.32,95);
+  band(g,8,8); band(g,206,8);
+}
+const SEG={a:[[1,0],[9,0]],b:[[10,1],[10,9]],c:[[10,11],[10,19]],d:[[1,20],[9,20]],e:[[0,11],[0,19]],f:[[0,1],[0,9]],g1:[[1,10],[4.5,10]],g2:[[5.5,10],[9,10]],h:[[1.5,1.5],[4,8.5]],i:[[5,1],[5,9]],j:[[8.5,1.5],[6,8.5]],k:[[4,11.5],[1.5,18.5]],l:[[5,11],[5,19]],m:[[6,11.5],[8.5,18.5]]};
+const LET={C:'a d e f',S:'a f g1 g2 c d',A:'a b c e f g1 g2',W:'b c e f k m'};
+function display(g,x,y,h,word){
+  const sc=h/20,w=10*sc,gap=5*sc;
+  g.fillStyle='#000'; g.fillRect(x-8,y-8,4*w+3*gap+16,h+16); g.strokeStyle=DARKG; g.lineWidth=1; g.strokeRect(x-8,y-8,4*w+3*gap+16,h+16);
+  [...word].forEach((ch,n)=>{ const on=LET[ch].split(' '), ox=x+n*(w+gap);
+    for(const s in SEG){ const [[x1,y1],[x2,y2]]=SEG[s]; g.strokeStyle=on.includes(s)?RED:'#202326'; g.lineWidth=sc*1.5; g.lineCap='round'; g.beginPath(); g.moveTo(ox+x1*sc,y+y1*sc); g.lineTo(ox+x2*sc,y+y2*sc); g.stroke(); }
+    g.fillStyle='#202326'; g.beginPath(); g.arc(ox+w+gap*0.45,y+h,sc*0.8,0,Math.PI*2); g.fill(); });
+}
+function label(g,s,x,y,size,col,align){ g.font=`${size}px ui-monospace, Menlo, monospace`; g.textAlign=align||'center'; g.textBaseline='alphabetic'; const w=g.measureText(s).width; const lx=align==='left'?x:align==='right'?x-w:x-w/2; g.fillStyle='#000'; g.fillRect(lx-3,y-size*0.8,w+6,size*1.05); g.fillStyle=col; g.fillText(s,x,y); }
+const scr=document.getElementById('scr'), g=scr.getContext('2d');
+const vec=document.createElement('canvas'); vec.width=960; vec.height=448;
+const pix=document.createElement('canvas'); pix.width=W; pix.height=H;
+function tinted(src,col){ const c=document.createElement('canvas'); c.width=src.width; c.height=src.height; const x=c.getContext('2d'); x.drawImage(src,0,0); x.globalCompositeOperation='source-in'; x.fillStyle=col; x.fillRect(0,0,c.width,c.height); return c; }
+function build(){
+  const v=vec.getContext('2d'); v.clearRect(0,0,960,448); v.save(); v.scale(2,2); drawArt(v); v.restore();
+  const p=pix.getContext('2d'); p.clearRect(0,0,W,H); drawArt(p);
+  const im=p.getImageData(0,0,W,H); let on=0; for(let i=3;i<im.data.length;i+=4){ const b=im.data[i]>100?255:0; im.data[i-3]=im.data[i-2]=im.data[i-1]=255; im.data[i]=b; if(b) on++; } p.putImageData(im,0,0);
+  document.getElementById('note').textContent=`As on the unit: ${on.toLocaleString()} of ${(W*H).toLocaleString()} pixels lit, stored as a ${Math.round(W*H/8/1024)} KB 1-bit picture. The display, names and values are drawn over it with the unit's boxes and text.`;
+}
+function render(){
+  g.fillStyle='#000'; g.fillRect(0,0,960,448);
+  g.imageSmoothingEnabled=!pixel;
+  g.drawImage(tinted(pixel?pix:vec,artCol),0,0,960,448);
+  g.save(); g.scale(2,2);
+  g.strokeStyle=GREY; g.fillStyle='#000'; g.fillRect(150,26,16,16); knot(g,150,26,16);
+  label(g,'braids',172,39,13,'#ffffff','left'); label(g,'classic saw',330,39,10,GREY,'right');
+  display(g,148,56,52,'CSAW');
+  [['64','timbre',BLUE],['40','color',OCHRE],['1.00','ratio',GREY],['16','bits',RED]].forEach(([v,n,c],i)=>{ const x=60+i*120; label(g,v,x,152,17,c); label(g,n,x,166,9,GREY); });
+  [['rate 48k',BLUE],['drift 0',OCHRE],['depth 0',GREY],['model 1/15',RED]].forEach(([s,c],i)=>label(g,s,60+i*120,190,10,c));
+  g.restore();
+}
+const sel=(a,b)=>{a.style.borderColor='var(--border-stronger)'; a.style.fontWeight='500'; b.style.borderColor=''; b.style.fontWeight='';};
+document.getElementById('bv').onclick=e=>{pixel=false; sel(e.target,document.getElementById('bp')); render();};
+document.getElementById('bp').onclick=e=>{pixel=true; sel(e.target,document.getElementById('bv')); render();};
+document.getElementById('ad').onclick=e=>{artCol=DARKG; sel(e.target,document.getElementById('al')); render();};
+document.getElementById('al').onclick=e=>{artCol=GREY; sel(e.target,document.getElementById('ad')); render();};
+build(); sel(document.getElementById('bv'),document.getElementById('bp')); sel(document.getElementById('ad'),document.getElementById('al')); render();
+</script>
+</main>
+</body>
+</html>

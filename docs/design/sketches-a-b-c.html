@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>braids page: sketches A, B and C</title>
+<style>
+  :root { --text-secondary: #666; --border-stronger: #aaa; }
+  body { margin: 0; background: #f4f4f1; color: #222; font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  button { font: inherit; border: 1px solid #aaa; border-radius: 6px; padding: 5px 12px; background: #fff; cursor: pointer; }
+  p.note { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>braids page: sketches A, B and C</h1>
+<p class="note">The three first sketches for the braids T1 page, in the OP-1 Field's colours, after the line art printed on Mutable Instruments panels. C was chosen. These are browser sketches, not the unit's drawing.</p>
+<h2 class="sr-only">Three page designs for the braids pack on the OP-1 Field screen, using Mutable Instruments-style paisley, woven bands and a segment display in the Field's colours.</h2>
+<div style="display:grid; gap:18px; padding:0.5rem 0;">
+  <div>
+    <p style="margin:0 0 6px; font-size:14px; font-weight:500;">A · panel</p>
+    <p style="margin:0 0 8px; font-size:13px; color:var(--text-secondary);">Logo and woven band on top, a 4-character display, paisley behind, the eight values below.</p>
+    <svg id="dA" viewBox="0 0 480 224" style="width:100%; background:#000; border-radius:8px; display:block;"></svg>
+    
+  </div>
+  <div>
+    <p style="margin:0 0 6px; font-size:14px; font-weight:500;">B · paisley</p>
+    <p style="margin:0 0 8px; font-size:13px; color:var(--text-secondary);">One large paisley holds the model; the values sit beside it, linked by dotted lines.</p>
+    <svg id="dB" viewBox="0 0 480 224" style="width:100%; background:#000; border-radius:8px; display:block;"></svg>
+    
+  </div>
+  <div>
+    <p style="margin:0 0 6px; font-size:14px; font-weight:500;">C · woven</p>
+    <p style="margin:0 0 8px; font-size:13px; color:var(--text-secondary);">Woven bands frame a large display; small paisleys in the corners, quietest of the three.</p>
+    <svg id="dC" viewBox="0 0 480 224" style="width:100%; background:#000; border-radius:8px; display:block;"></svg>
+    
+  </div>
+</div>
+<script>
+const BLUE='#3c6087', OCHRE='#8a653c', GREY='#a2a4a6', RED='#e52817', DARK='#373d42', DIM='#1b1e21', WHITE='#ffffff';
+const NS='http://www.w3.org/2000/svg';
+function el(svg, tag, attrs, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(text!==undefined) e.textContent=text; svg.appendChild(e); return e; }
+function txt(svg,x,y,s,size,fill,anchor){ return el(svg,'text',{x,y,'font-family':'ui-monospace, Menlo, monospace','font-size':size,fill,'text-anchor':anchor||'middle'},s); }
+function band(svg,x,y,w,h,col){
+  el(svg,'line',{x1:x,y1:y,x2:x+w,y2:y,stroke:col,'stroke-width':0.8});
+  el(svg,'line',{x1:x,y1:y+h,x2:x+w,y2:y+h,stroke:col,'stroke-width':0.8});
+  let d=''; const s=h; for(let i=x;i<x+w-0.1;i+=s){ d+=`M${i} ${y+h/2}L${i+s/2} ${y+1.5}L${i+s} ${y+h/2}L${i+s/2} ${y+h-1.5}Z `; d+=`M${i+s/2} ${y+h/2-1.2}v2.4`; }
+  el(svg,'path',{d,fill:'none',stroke:col,'stroke-width':0.7});
+}
+function knot(svg,x,y,s,col){
+  el(svg,'rect',{x,y,width:s,height:s,fill:'none',stroke:col,'stroke-width':1.2});
+  el(svg,'path',{d:`M${x+3} ${y+s-3}C${x+s*0.3} ${y+3} ${x+s*0.7} ${y+3} ${x+s-3} ${y+s-3}M${x+3} ${y+3}C${x+s*0.3} ${y+s-3} ${x+s*0.7} ${y+s-3} ${x+s-3} ${y+3}`,fill:'none',stroke:col,'stroke-width':1.2});
+}
+function paisley(svg,cx,cy,sc,rot,col,detail){
+  const g=el(svg,'g',{transform:`translate(${cx} ${cy}) rotate(${rot}) scale(${sc})`,fill:'none',stroke:col,'stroke-width':0.9/sc});
+  const outer='M0 -46C34 -44 48 -6 36 22C26 46 -6 52 -24 38C-40 26 -38 2 -22 -6C-8 -12 6 -4 4 10C2 20 -10 20 -12 12';
+  el(g,'path',{d:outer});
+  el(g,'path',{d:'M-2 -38C26 -36 38 -6 28 18C20 38 -4 42 -18 32C-30 23 -29 6 -18 1','stroke-dasharray':detail?'2 2':'0'});
+  if(detail){
+    for(let i=0;i<14;i++){ const a=-1.3+i*0.22, r=52; el(g,'path',{d:`M${Math.cos(a)*r*0.82} ${Math.sin(a)*r*0.82-2}q${Math.cos(a)*6} ${Math.sin(a)*6} ${Math.cos(a)*11} ${Math.sin(a)*11}`}); }
+    el(g,'circle',{cx:16,cy:-10,r:5}); el(g,'circle',{cx:16,cy:-10,r:1.5});
+    el(g,'path',{d:'M8 18c6 -4 12 -4 16 0M2 26c8 -5 16 -5 22 0'});
+  }
+  return g;
+}
+const SEG={a:[[1,0],[9,0]],b:[[10,1],[10,9]],c:[[10,11],[10,19]],d:[[1,20],[9,20]],e:[[0,11],[0,19]],f:[[0,1],[0,9]],g1:[[1,10],[4.5,10]],g2:[[5.5,10],[9,10]],h:[[1.5,1.5],[4,8.5]],i:[[5,1],[5,9]],j:[[8.5,1.5],[6,8.5]],k:[[4,11.5],[1.5,18.5]],l:[[5,11],[5,19]],m:[[6,11.5],[8.5,18.5]]};
+const LET={C:'a d e f',S:'a f g1 g2 c d',A:'a b c e f g1 g2',W:'b c e f k m'};
+function display(svg,x,y,h,word,lit){
+  const sc=h/20, w=10*sc, gap=4.5*sc;
+  el(svg,'rect',{x:x-6,y:y-6,width:4*w+3*gap+12,height:h+12,rx:3,fill:'#0b0c0d',stroke:DARK,'stroke-width':0.8});
+  [...word].forEach((ch,n)=>{ const on=(LET[ch]||'').split(' '); const ox=x+n*(w+gap);
+    for(const s in SEG){ const [[x1,y1],[x2,y2]]=SEG[s]; el(svg,'line',{x1:ox+x1*sc,y1:y+y1*sc,x2:ox+x2*sc,y2:y+y2*sc,stroke:on.includes(s)?lit:DIM,'stroke-width':Math.max(1.6,sc*1.5),'stroke-linecap':'round'}); }
+    el(svg,'circle',{cx:ox+w+gap*0.45,cy:y+h,r:Math.max(1,sc*0.8),fill:DIM}); });
+}
+const VALS=[['timbre','64',BLUE],['color','40',OCHRE],['ratio','1.00',GREY],['bits','16',RED],['rate','48k',BLUE],['drift','0',OCHRE],['depth','0',GREY],['model','1/15',RED]];
+
+(function(){ const s=document.getElementById('dA');
+  paisley(s,350,118,1.35,-20,DARK,true); paisley(s,420,70,0.6,160,DARK,false);
+  knot(s,16,12,16,GREY); txt(s,40,26,'braids',16,WHITE,'start'); txt(s,108,26,'macro oscillator',9,GREY,'start'); txt(s,464,26,'csaw',9,GREY,'end');
+  band(s,16,36,448,8,DARK);
+  display(s,24,62,40,'CSAW',RED); txt(s,24,124,'classic saw',11,WHITE,'start');
+  el(s,'line',{x1:16,y1:142,x2:464,y2:142,stroke:DARK,'stroke-width':1});
+  VALS.forEach(([n,v,c],i)=>{ const x=60+(i%4)*120, y=i<4?166:204; txt(s,x,y,v,i<4?16:12,c); txt(s,x,y+(i<4?12:11),n,8,GREY); });
+})();
+(function(){ const s=document.getElementById('dB');
+  paisley(s,128,110,2.0,-15,GREY,true);
+  txt(s,124,112,'CSAW',22,RED); txt(s,124,128,'classic saw',9,WHITE);
+  knot(s,16,12,14,DARK); txt(s,36,24,'braids',11,GREY,'start');
+  const rows=[['timbre','64',BLUE],['color','40',OCHRE],['ratio','1.00',GREY],['bits','16',RED]];
+  rows.forEach(([n,v,c],i)=>{ const y=50+i*40; el(s,'line',{x1:216,y1:y-4,x2:300,y2:y-4,stroke:DARK,'stroke-dasharray':'2 3','stroke-width':1}); el(s,'circle',{cx:216,cy:y-4,r:2,fill:c}); txt(s,312,y,v,18,c,'start'); txt(s,312,y+12,n,8,GREY,'start'); });
+  [['rate','48k',BLUE],['drift','0',OCHRE],['depth','0',GREY],['model','1/15',RED]].forEach(([n,v,c],i)=>{ const y=50+i*40; txt(s,420,y,v,12,c,'start'); txt(s,420,y+11,n,8,GREY,'start'); });
+  band(s,16,208,448,6,DARK);
+})();
+(function(){ const s=document.getElementById('dC');
+  band(s,16,10,448,8,DARK); band(s,16,206,448,8,DARK);
+  paisley(s,40,60,0.55,30,DARK,false); paisley(s,440,164,0.55,210,DARK,false);
+  knot(s,154,28,12,GREY); txt(s,172,38,'braids',11,GREY,'start'); txt(s,326,38,'classic saw',9,WHITE,'end');
+  display(s,140,52,56,'CSAW',RED);
+  VALS.slice(0,4).forEach(([n,v,c],i)=>{ const x=60+i*120; txt(s,x,152,v,16,c); txt(s,x,164,n,8,GREY); });
+  VALS.slice(4).forEach(([n,v,c],i)=>{ const x=60+i*120; txt(s,x,186,n+' '+v,9,c); });
+})();
+</script>
+</main>
+</body>
+</html>

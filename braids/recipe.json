@@ -1,0 +1,100 @@
+{
+  "about": "braids for the OP-1 Field: an unofficial port of Mutable Instruments Braids as a level 9 and 10 synth engine (docs/level-9.md, docs/level-10.md of open-field) playing 15 of Mutable Instruments Braids' oscillator models (Emilie Gillet, MIT), ported from the OP-XY Macro Osc machine of open-xy-core-machines (MIT, Open-XY contributors). Braids renders 64 samples at 44,100 Hz a block and a halfband interpolator doubles them to the unit's 88,200 Hz. Eight values: model, timbre, color and FM ratio on the knobs, bits, rate, drift and FM depth with shift. 8 KiB of working memory a voice, cleared by its reset on the display thread. Two sounds of its own, glass wave and fold bass. T1 shows its page, the base's blank page, on which it paints the model's name and the eight values as the sound plays them. It changes no place of the firmware and needs the base. Build it with braids/build.py.",
+  "name": "braids",
+  "version": 1,
+  "interface": 1,
+  "build": "build_braids",
+  "sources": [
+    "braids/braids.cpp",
+    "braids/braids_card.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "braids_frame",
+    "pick": null,
+    "pictures": false,
+    "input": null,
+    "folders": [],
+    "asks": [
+      {
+        "kind": "engine",
+        "name": "braids",
+        "stereo": false,
+        "cycles": 36000,
+        "voice_bytes": 8192,
+        "voice_align": 32,
+        "render": "braids_render",
+        "reset": "braids_reset",
+        "shown": "braids_shown",
+        "params": [
+          {
+            "name": "model",
+            "low": 0,
+            "high": 14,
+            "start": 0
+          },
+          {
+            "name": "timbre",
+            "low": 0,
+            "high": 1000,
+            "start": 500
+          },
+          {
+            "name": "color",
+            "low": 0,
+            "high": 1000,
+            "start": 500
+          },
+          {
+            "name": "ratio",
+            "low": 0,
+            "high": 176,
+            "start": 16
+          },
+          {
+            "name": "bits",
+            "low": 2,
+            "high": 16,
+            "start": 16
+          },
+          {
+            "name": "rate",
+            "low": 0,
+            "high": 64,
+            "start": 64
+          },
+          {
+            "name": "drift",
+            "low": 0,
+            "high": 1000,
+            "start": 0
+          },
+          {
+            "name": "fm depth",
+            "low": 0,
+            "high": 1000,
+            "start": 0
+          }
+        ],
+        "sounds": [
+          {
+            "name": "glass wave",
+            "file": "glass_wave.json"
+          },
+          {
+            "name": "fold bass",
+            "file": "fold_bass.json"
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}
