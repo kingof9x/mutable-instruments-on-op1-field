@@ -247,7 +247,12 @@ unit's log (`logs/` in disk mode) records the engine's cycles under
 
 ## Building it
 
-You need Python 3 and a checkout of open-field with its toolchain:
+GitHub Actions does all of this on every push ([.github/workflows/braids.yml](../.github/workflows/braids.yml)),
+against the open-field and open-xy commits pinned in [open-field.json](../open-field.json): the computer test on
+Linux (its WAVs are saved as **braids-test-sounds**), a check that `demo/braids.html` holds the WebAssembly of this
+code, and the pack itself on Windows (saved as **braids-pack**, and compared with the committed `braids.pack`).
+
+To do it yourself, you need Python 3 and a checkout of open-field with its toolchain:
 
 ```bash
 git clone https://github.com/LaP0573/open-field

@@ -1,0 +1,65 @@
+name: braids
+
+on:
+  push:
+    branches: [main, "claude/**", braids-and-design]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Host test and browser build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install 32-bit compiler support and zig
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q g++-multilib
+          pip install "ziglang==$(python -c 'import json; print(json.load(open("open-field.json"))["zig"])')"
+      - name: Check out open-field at the pinned commit
+        run: |
+          commit=$(python -c 'import json; print(json.load(open("open-field.json"))["open_field"]["commit"])')
+          git init -q work/open-field && cd work/open-field
+          git fetch -q --depth 1 https://github.com/LaP0573/open-field "$commit" && git checkout -q FETCH_HEAD
+      - name: Host test (every model)
+        run: mkdir -p out/wav && python -I braids/tests/run.py --open-field work/open-field --wav out/wav
+      - name: The browser demo holds this code's WebAssembly
+        run: |
+          cp demo/braids.html out/braids.html
+          zig=$(python -c 'import ziglang, os; print(os.path.join(os.path.dirname(ziglang.__file__), "zig"))')
+          python -I braids/web/build_wasm.py --open-field work/open-field --zig "$zig" --out out --demo out/braids.html
+          cmp demo/braids.html out/braids.html || { echo "::error::demo/braids.html is out of date: run braids/web/build_wasm.py with --demo"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: braids-test-sounds
+          path: out/wav/*.wav
+
+  pack:
+    name: Build braids.pack
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get open-field, open-xy and the Blackfin toolchain at the pinned commits
+        shell: bash
+        run: |
+          pin() { python -c "import json; print(json.load(open('open-field.json'))['$1']['commit'])"; }
+          git init -q work/open-field && (cd work/open-field && git fetch -q --depth 1 https://github.com/LaP0573/open-field "$(pin open_field)" && git checkout -q FETCH_HEAD)
+          git init -q work/open-field/open-xy && (cd work/open-field/open-xy && git fetch -q --depth 1 https://github.com/etcetc000/open-xy "$(pin open_xy)" && git checkout -q FETCH_HEAD)
+          (cd work/open-field/open-xy && python sdk.py toolchain fetch)
+      - name: Build and check the pack
+        run: python -I braids/build.py --open-field work/open-field --out out
+      - name: Compare with the committed braids.pack
+        shell: bash
+        run: cmp braids/braids.pack out/braids.pack && echo "braids.pack matches the committed one" || echo "::warning::the built braids.pack differs from the committed one"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: braids-pack
+          path: out/braids.pack
+          if-no-files-found: error
